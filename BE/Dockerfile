@@ -78,4 +78,4 @@ USER node
 EXPOSE 8080
 
 # Run the app
-CMD ["node", "dist/main.js"]
+CMD ["node", "dist/index.js"]

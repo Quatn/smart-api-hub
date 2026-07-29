@@ -39,7 +39,7 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:8080').then(r => { if (!r.ok) process.exit(1) })"]
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/health').then(r => { if (!r.ok) process.exit(1) })"]
       interval: ${API_HEALTHCHECK_INTERVAL}
       timeout: ${API_HEALTHCHECK_TIMEOUT}
       retries: ${API_HEALTHCHECK_RETRIES}

@@ -12,6 +12,6 @@ const dbconfig = {
 // console.log(process.env.DB_PASSWORD)
 // console.log(dbconfig)
 
-const dbclient = await new Client(dbconfig).connect()
+const db = await new Client(dbconfig).connect()
 
-export default dbclient
+export default db

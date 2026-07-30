@@ -11,6 +11,9 @@ WORKDIR /app
 # Copy package-related files first to leverage Docker's caching mechanism
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
 
+# Copy migration files
+COPY schema.json* db.json* ./
+
 # Install project dependencies with frozen lockfile for reproducible builds
 RUN --mount=type=cache,target=/root/.npm \
     --mount=type=cache,target=/usr/local/share/.cache/yarn \
@@ -70,6 +73,9 @@ ENV HOSTNAME="0.0.0.0"
 
 # Copy production assets
 COPY --from=builder --chown=node:node /app/dist ./dist
+
+# Copy migration files
+COPY --from=dependencies /app/schema.json* /app/db.json* ./
 
 # Switch to non-root user for security best practices
 USER node

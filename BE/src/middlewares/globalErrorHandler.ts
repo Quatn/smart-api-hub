@@ -4,7 +4,7 @@ import { errorResponse } from '../utils/api-response-utils.js';
 
 export default function globalErrorHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    console.log(req.body);
+    // console.log(req.body);
     next();
   } catch (error) {
     if (error instanceof Error && error.name === 'ApiError') {

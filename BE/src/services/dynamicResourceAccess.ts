@@ -1,4 +1,4 @@
-import db from "../db.js";
+import db from "../db/client.js";
 import type { DynamicDataOperation } from "../types/DynamicDataOperation.js";
 
 export const dynamicResourceAccess = async <T>(operation: DynamicDataOperation<T>) => {
@@ -17,9 +17,9 @@ order by ordinal_position;
       //   .orderBy("ordinal_position")
       //   .select("column_name");
       console.log(info);
-      // info
-      // console.log(info.rows);
-      // return info.rows;
+    // info
+    // console.log(info.rows);
+    // return info.rows;
     case "INSERT":
       return true
     case "UPDATE":

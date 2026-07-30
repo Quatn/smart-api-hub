@@ -1,0 +1,46 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "age": 30,
+      "email": "john.doe@example.com",
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith",
+      "age": 25,
+      "email": "jane.smith@example.com",
+      "isActive": false
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "title": "Hello, world!",
+      "content": "This is the first post.",
+      "authorId": "1"
+    },
+    {
+      "id": 2,
+      "title": "Welcome to my blog!",
+      "content": "This is the second post.",
+      "authorId": "2"
+    }
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "content": "This is a comment.",
+      "postId": "1",
+      "authorId": "1"
+    },
+    {
+      "id": 2,
+      "content": "This is another comment.",
+      "postId": "1",
+      "authorId": "2"
+    }
+  ]
+}

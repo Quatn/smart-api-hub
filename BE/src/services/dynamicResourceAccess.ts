@@ -1,12 +1,32 @@
-import type { Request, Response } from "express";
-import { checkDynamicSchema } from "../utils/checkDynamicSchema.js";
+import db from "../db.js";
+import type { DynamicDataOperation } from "../types/DynamicDataOperation.js";
 
-export const dynamicRead = async (request: Request, response: Response) => {
-  const result = await checkDynamicSchema({
-    type: "READ",
-    table: "books",
-    data: request.body
-  });
+export const dynamicResourceAccess = async <T>(operation: DynamicDataOperation<T>) => {
+  switch (operation.type) {
+    case "READ":
+      const info = await db.raw(`
+select column_name, data_type, character_maximum_length, column_default, is_nullable
+from INFORMATION_SCHEMA.COLUMNS
+where table_name = '${operation.table}'
+order by ordinal_position;
+`)
 
-  response.send(result);
-}
+      console.log(operation.table);
+      // const info = await db("INFORMATION_SCHEMA.COLUMNS")
+      //   .where({ table_name: operation.table })
+      //   .orderBy("ordinal_position")
+      //   .select("column_name");
+      console.log(info);
+      // info
+      // console.log(info.rows);
+      // return info.rows;
+    case "INSERT":
+      return true
+    case "UPDATE":
+      return true
+    case "DELETE":
+      return true
+    default:
+      return false
+  }
+};

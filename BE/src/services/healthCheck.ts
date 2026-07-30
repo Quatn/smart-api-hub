@@ -1,13 +1,15 @@
-import type { Request, Response } from "express";
 import db from "../db.js";
 
-export const healthCheck = (request: Request, response: Response) => {
-  db.query("SELECT 1+1 AS result", (err, res) => {
-    if (err) {
-      console.error(err);
-      response.status(500).send("Internal Server Error");
+export const healthCheck = async () => {
+  try {
+    const result = await db.raw("SELECT 1+1 AS result");
+    if (result.rows[0].result === 2) {
+      return true;
     } else {
-      response.send("HEALTHY");
+      return false;
     }
-  });
+  }
+  catch {
+    return false;
+  }
 };

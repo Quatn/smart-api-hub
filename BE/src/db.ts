@@ -1,17 +1,18 @@
-import { Client } from "pg";
+import knex from "knex";
 
-const dbport = parseInt(process.env.DB_PORT || "5432");
-const dbconfig = {
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: dbport,
-};
+const host = process.env.DB_HOST;
+const port = Number(process.env.DB_PORT ?? 5432);
+const user = process.env.DB_USER;
+const password = process.env.DB_PASSWORD;
+const database = process.env.DB_NAME;
 
-// console.log(process.env.DB_PASSWORD)
-// console.log(dbconfig)
+if (!host || !port || !user || !password || !database) {
+  throw new Error("Missing database configuration");
+}
 
-const db = await new Client(dbconfig).connect()
+const db = knex({
+  client: "pg",
+  connection: { host, port, user, password, database },
+});
 
-export default db
+export default db;

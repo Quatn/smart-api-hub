@@ -1,4 +1,4 @@
-export type OperationType = "READ" | "INSERT" | "UPDATE" | "DELETE";
+export type OperationType = "READ" | "INSERT" | "UPDATE" | "REPLACE" | "DELETE";
 
 export type DynamicDataOperation<T> = {
   type: OperationType;

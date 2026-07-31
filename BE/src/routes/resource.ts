@@ -2,8 +2,10 @@ import { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
 import { successResponse } from "../utils/api-response-utils.js";
 import getResourceName from "../utils/getResourceName.js";
-import { dynamicResourceInsert, dynamicResourceRead, dynamicResourceUpdate } from "../services/dynamic-resource-operations.js";
+import { dynamicResourceDelete, dynamicResourceInsert, dynamicResourceRead, dynamicResourceUpdate } from "../services/dynamic-resource-operations.js";
 import parseQuery from "../utils/parseQuery.js";
+import authenticate from "../middlewares/authenticate.js";
+import requireAdmin from "../middlewares/requireAdmin.js";
 
 const router = Router();
 
@@ -21,7 +23,7 @@ router.get("/:resource", async (request: Request, response: Response, next: Next
   }
 });
 
-router.post("/:resource", async (request: Request, response: Response, next: NextFunction) => {
+router.post("/:resource", authenticate, async (request: Request, response: Response, next: NextFunction) => {
   try {
     const result = await dynamicResourceInsert(getResourceName(request), request.body);
 
@@ -33,7 +35,7 @@ router.post("/:resource", async (request: Request, response: Response, next: Nex
   }
 });
 
-router.put("/:resource/:id", async (request, response, next) => {
+router.put("/:resource/:id", authenticate, async (request, response, next) => {
   try {
     const resource = getResourceName(request);
     const updated = await dynamicResourceUpdate(
@@ -49,7 +51,7 @@ router.put("/:resource/:id", async (request, response, next) => {
   }
 });
 
-router.patch("/:resource/:id", async (request, response, next) => {
+router.patch("/:resource/:id", authenticate, async (request, response, next) => {
   try {
     const resource = getResourceName(request);
     const updated = await dynamicResourceUpdate(
@@ -60,6 +62,19 @@ router.patch("/:resource/:id", async (request, response, next) => {
     );
 
     response.json(successResponse("Resource updated successfully", updated));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/:resource/:id", authenticate, requireAdmin, async (request, response, next) => {
+  try {
+    const deleted = await dynamicResourceDelete(
+      getResourceName(request),
+      Number(request.params.id),
+    );
+
+    response.send(successResponse("Resource deleted successfully", deleted));
   } catch (error) {
     next(error);
   }

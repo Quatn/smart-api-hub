@@ -98,8 +98,18 @@ export async function migrateSchema(): Promise<void> {
       table.increments("id").primary();
       table.timestamps(true, true);
 
+      // special case for the "user" table's password column
+      if (tableName === "users") {
+        table.string("password").nullable();
+      }
+
       for (const columnName of columnNames) {
         if (columnName === "id") {
+          continue;
+        }
+
+        // special case for the "user" table's password column
+        if (tableName === "users" && columnName === "password") {
           continue;
         }
 

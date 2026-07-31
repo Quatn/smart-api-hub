@@ -404,3 +404,39 @@ export async function dynamicResourceUpdate<T>(
   }
 }
 
+export async function dynamicResourceDelete(
+  tableName: string,
+  id: number,
+) {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError(
+      "Invalid resource id",
+      400,
+      "ERR_INVALID_REQUEST_BODY",
+    );
+  }
+
+  const tableExists = await db.schema.hasTable(tableName);
+  if (!tableExists) {
+    throw new ApiError(
+      `Resource "${tableName}" was not found`,
+      404,
+      "ERR_RESOURCE_NOT_FOUND",
+    );
+  }
+
+  const [deleted] = await db(tableName)
+    .where({ id })
+    .delete()
+    .returning("*");
+
+  if (!deleted) {
+    throw new ApiError(
+      `Resource "${tableName}" with id "${id}" was not found`,
+      404,
+      "ERR_RESOURCE_NOT_FOUND",
+    );
+  }
+
+  return deleted;
+}

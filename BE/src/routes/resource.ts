@@ -3,12 +3,16 @@ import type { NextFunction, Request, Response } from "express";
 import { successResponse } from "../utils/api-response-utils.js";
 import getResourceName from "../utils/getResourceName.js";
 import { dynamicResourceInsert, dynamicResourceRead, dynamicResourceUpdate } from "../services/dynamic-resource-operations.js";
+import parseQuery from "../utils/parseQuery.js";
 
 const router = Router();
 
 router.get("/:resource", async (request: Request, response: Response, next: NextFunction) => {
   try {
-    const result = await dynamicResourceRead(getResourceName(request));
+    const result = await dynamicResourceRead(
+      getResourceName(request),
+      parseQuery(request),
+    );
 
     response.send(successResponse("Fetched resource successfully", result));
   }

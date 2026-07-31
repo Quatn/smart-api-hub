@@ -1,6 +1,7 @@
 import db from "../db/client.js";
 import { createTableSchema, getTableSchema, inferColumnType, registerTableSchema, updateTableSchemaColumn, type TableRecord } from "../db/schemaRegistry.js";
 import { ApiError } from "../lib/errors/ApiError.js";
+import type { QueryObject } from "../types/QueryObject.js";
 import addColumn from "../utils/addColumn.js";
 import isUndefinedTableError from "../utils/isUndefinedTableError.js";
 import normalizeValue from "../utils/normalizeValue.js";
@@ -64,9 +65,51 @@ async function narrowUninferredColumns(
 }
 
 // TODO: Add pagination and filtering
-export async function dynamicResourceRead(tableName: string) {
+export async function dynamicResourceRead(tableName: string, query: QueryObject = {}) {
   try {
-    return await db(tableName).select("*");
+    const resourceQuery = db(tableName).select("*");
+
+    if (query.where) {
+      for (const filter of query.where) {
+        const { column, operator, value } = filter;
+
+        switch (operator) {
+          case "eq":
+            resourceQuery.where(column, value);
+            break;
+          case "neq":
+            resourceQuery.whereNot(column, value);
+            break;
+          case "lt":
+            resourceQuery.where(column, "<", value);
+            break;
+          case "lte":
+            resourceQuery.where(column, "<=", value);
+            break;
+          case "gt":
+            resourceQuery.where(column, ">", value);
+            break;
+          case "gte":
+            resourceQuery.where(column, ">=", value);
+            break;
+        }
+      }
+    }
+
+    if (query.order) {
+      for (const { column, direction } of query.order) {
+        resourceQuery.orderBy(column, direction);
+      }
+    }
+
+    if (query.page !== undefined || query.limit !== undefined) {
+      const page = Math.max(query.page ?? 1, 1);
+      const limit = Math.max(query.limit ?? 10, 1);
+
+      resourceQuery.limit(limit).offset((page - 1) * limit);
+    }
+
+    return await resourceQuery;
   } catch (error) {
     if (isUndefinedTableError(error)) {
       throw new ApiError(

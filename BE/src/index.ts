@@ -4,6 +4,7 @@ import resourceRouter from "./routes/resource.js";
 import { healthCheck } from "./services/healthCheck.js";
 import { migrateSchema } from "./db/migration.js";
 import bodyParser from "body-parser";
+import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 
 const app = express();
 
@@ -11,6 +12,8 @@ app.use(bodyParser.json())
 
 app.use(indexRouter);
 app.use(resourceRouter);
+
+app.use(globalErrorHandler);
 
 async function startServer() {
   try {

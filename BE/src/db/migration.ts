@@ -2,38 +2,13 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import normalizeValue from "../utils/normalizeValue.js";
 import { createTableSchema, registerTableSchema } from "./schemaRegistry.js";
-import type { PostgresColumnType } from "../types/PostgresColumnType.js";
 import db from "./client.js";
+import addColumn from "../utils/addColumn.js";
+
+export const RESERVED_TABLE_NAMES = ["__uninferred_columns__"];
 
 type SeedRecord = Record<string, unknown>;
 type SeedDatabase = Record<string, SeedRecord[]>;
-
-function addColumn(
-  table: Parameters<Parameters<typeof db.schema.createTable>[1]>[0],
-  name: string,
-  type: PostgresColumnType,
-) {
-  switch (type) {
-    case "boolean":
-      table.boolean(name);
-      break;
-    case "integer":
-      table.integer(name);
-      break;
-    case "double":
-      table.double(name);
-      break;
-    case "timestamp":
-      table.timestamp(name, { useTz: true });
-      break;
-    case "jsonb":
-      table.jsonb(name);
-      break;
-    case "text":
-      table.text(name);
-      break;
-  }
-}
 
 // Try to load schema.json first, then db.json, then, try them in dist/ folder, then throw an error none exists
 async function loadMigrationFile(): Promise<string> {
@@ -76,14 +51,30 @@ async function loadSeedDatabase(): Promise<SeedDatabase> {
 export async function migrateSchema(): Promise<void> {
   const seedDatabase = await loadSeedDatabase();
 
+  // Ensure that table __uninferred_columns__ exists to hold columns that is not yet inferred
+  const tableExists = await db.schema.hasTable("__uninferred_columns__");
+
+  if (!tableExists) {
+    await db.schema.createTable("__uninferred_columns__", (table) => {
+      table.increments("id").primary();
+      table.string("table_name");
+      table.string("column_name");
+    });
+  }
+
   for (const [tableName, records] of Object.entries(seedDatabase)) {
     const { schema, tableColumnTypes } = createTableSchema(records);
-    registerTableSchema(tableName, schema);
+    registerTableSchema(tableName, schema, tableColumnTypes);
 
     const tableExists = await db.schema.hasTable(tableName);
 
+    if (RESERVED_TABLE_NAMES.includes(tableName)) {
+      console.log(`"${tableName}" IS A RESERVED TABLE NAME AND WILL BE SKIPPED FOR MIGRATION`);
+      continue;
+    }
+
     if (tableExists) {
-      console.log(`Table "${tableName}" already exists; skipping migration and seed.`);
+      console.log(`Table "${tableName}" already exists, skipping migration and seed for the table.`);
       continue;
     }
 
@@ -117,7 +108,7 @@ export async function migrateSchema(): Promise<void> {
         if (columnType === undefined) {
           throw new Error(`Column type for ${columnName} is undefined for some reason`);
         }
-        addColumn(table, columnName, columnType);
+        addColumn(table, columnName, columnType, tableName);
       }
     });
 

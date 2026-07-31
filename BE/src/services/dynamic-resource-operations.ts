@@ -171,8 +171,9 @@ export async function dynamicResourceInsert(tableName: string, data: TableRecord
       // registerTableSchema(tableName, schema, tableColumnTypes);
       //
       // return created;
-    } catch {
+    } catch (e) {
       // TODO: Catch when the submitted record is not valid and throw a bad request error instead.
+      console.error("Failed to create resource: ", e);
       throw new ApiError(
         "Failed to create resource",
         500,
@@ -252,7 +253,7 @@ export async function dynamicResourceUpdate<T>(
   const { id: requestId, ...record } = data as unknown as { id?: number };
 
   // Don't allow the id to be updated for now
-  if (requestId !== id) {
+  if (requestId !== undefined && requestId !== id) {
     throw new ApiError(
       "Not allowed",
       400,
@@ -339,7 +340,10 @@ export async function dynamicResourceUpdate<T>(
 
       const [updated] = await trx(tableName)
         .where({ id })
-        .update(normalizeRecord(valuesToUpdate))
+        .update({
+          ...normalizeRecord(valuesToUpdate),
+          updated_at: new Date()
+        })
         .returning("*");
 
       return updated;

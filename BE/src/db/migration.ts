@@ -96,6 +96,7 @@ export async function migrateSchema(): Promise<void> {
       // }
 
       table.increments("id").primary();
+      table.timestamps(true, true);
 
       for (const columnName of columnNames) {
         if (columnName === "id") {

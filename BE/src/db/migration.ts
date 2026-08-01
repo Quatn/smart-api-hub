@@ -5,7 +5,7 @@ import { createTableSchema, registerTableSchema } from "./schemaRegistry.js";
 import db from "./client.js";
 import addColumn from "../utils/addColumn.js";
 
-export const RESERVED_TABLE_NAMES = ["__uninferred_columns__"];
+export const RESERVED_TABLE_NAMES = ["__uninferred_columns__", "audit_logs"];
 
 type SeedRecord = Record<string, unknown>;
 type SeedDatabase = Record<string, SeedRecord[]>;
@@ -52,13 +52,26 @@ export async function migrateSchema(): Promise<void> {
   const seedDatabase = await loadSeedDatabase();
 
   // Ensure that table __uninferred_columns__ exists to hold columns that is not yet inferred
-  const tableExists = await db.schema.hasTable("__uninferred_columns__");
+  const uninferredColumnsRegistryExists = await db.schema.hasTable("__uninferred_columns__");
 
-  if (!tableExists) {
+  if (!uninferredColumnsRegistryExists) {
     await db.schema.createTable("__uninferred_columns__", (table) => {
       table.increments("id").primary();
       table.string("table_name");
       table.string("column_name");
+    });
+  }
+
+  const auditLogsExists = await db.schema.hasTable("audit_logs");
+
+  if (!auditLogsExists) {
+    await db.schema.createTable("audit_logs", (table) => {
+      table.increments("id").primary();
+      table.integer("user_id").nullable();
+      table.string("action", 16).notNullable();
+      table.string("resource_name").notNullable();
+      table.integer("record_id").nullable();
+      table.timestamp("timestamp", { useTz: true }).notNullable().defaultTo(db.fn.now());
     });
   }
 

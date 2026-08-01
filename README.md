@@ -38,7 +38,7 @@ Run `npm install` in the `BE` directory.
 For both the Docker and Node.js setup, create or edit a file named `schema.json` or `db.json` in the `BE` directory. The migration should run automatically when the server starts.
 
 > WARNING: The api-level migration will not overwrite existing tables in the database, it will only create new tables for resources that do not exist in the database.
-> Clean your database before using the migration.
+> Clean your database before using the migration (can be done using `docker compose down -v` if using the compose method).
 
 
 # Running the project
@@ -70,6 +70,10 @@ A simple REST API that aims to mimic the functionality of json-server using Expr
 - PUT and PATCH *existing* resources at `/:resource/:id`.
 - Request validation for POST, PUT, and PATCH requests using Zod.
 - DELETE existing resources at `/:resource/:id`.
+
+Additionally:
+- API documentation at `/api-docs`.
+- Record successful C/U/D operations to the `audit_logs` table.
 
 ### Type Inference
 
@@ -113,3 +117,30 @@ POST /brand_new_table
     "ambiguous_field": 1 # validation fails since the field is now inferred as a text field
 }
 ````
+
+## Feature Flows
+
+### Authentication
+
+The api recognizes any user with am email and hashed password to be registered. Any users added by database migration or by `POST /users` may not include an email or hashed password, so they may not be recognized as registered, cannot be used to register, and cannot be used to login.
+
+1. Register a user with `POST /auth/register`:
+````json
+{
+    "email": "jane.smith2@example.com",
+    "password": "SecurePassword123",
+    "role": "user"
+}
+````
+
+2. Login with `POST /auth/login`:
+````json
+{
+    "email": "jane.smith2@example.com",
+    "password": "SecurePassword123"
+}
+````
+
+3. Get the access token returned by the login response and add it to the `Authorization` header of all subsequent requests as a Bearer token.
+
+Users with authenticated access tokens can perform CUD operations on resources, and user with admin access can perform delete operations on resources.

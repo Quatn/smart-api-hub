@@ -45,7 +45,6 @@ router.post("/register", async (request, response, next) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    console.log("1");
     const [user] = await db("users")
       .insert({
         email,
@@ -55,7 +54,6 @@ router.post("/register", async (request, response, next) => {
       .returning(["id", "email", "role"]);
 
 
-    console.log("2");
     response.status(201).send(
       successResponse("User registered successfully", user),
     );

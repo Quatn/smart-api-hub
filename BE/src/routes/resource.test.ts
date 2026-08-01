@@ -49,7 +49,8 @@ describe("resource routes", () => {
 
   it("gets a resource collection", async () => {
     vi.mocked(dynamicResourceRead).mockResolvedValue([
-      { id: 1, title: "First post" },
+      [{ id: 1, title: "First post" }],
+      [{ count: 1 }],
     ]);
 
     const response = await request(app).get("/posts?_page=1&_limit=10");

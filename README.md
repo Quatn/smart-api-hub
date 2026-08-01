@@ -1,5 +1,5 @@
 QuanNM105 Smart API Hub long assignment
----
+===
 
 # Installation
 
@@ -22,7 +22,7 @@ Create a file named `.env` in the root directory of the project (same directory 
 - NPM
 - PostgreSQL Database
 
-> WARNING: The api currently can't handle the edge case POST-ting to tables that do not exist in the migration, it is heavily recommended to use an empty database for the development mode of the project.
+> WARNING: The api currently can't handle the edge case of creating resources for tables that do not exist in the migration AND was not created by the api. It is heavily recommended to use an empty database for the development mode of the project.
 
 ### Environment variables
 
@@ -32,12 +32,14 @@ Create a file named `.env.development` in the BE directory and add the variables
 
 Run `npm install` in the `BE` directory.
 
+
 # API-Level Database migration
 
 For both the Docker and Node.js setup, create or edit a file named `schema.json` or `db.json` in the `BE` directory. The migration should run automatically when the server starts.
 
 > WARNING: The api-level migration will not overwrite existing tables in the database, it will only create new tables for resources that do not exist in the database.
 > Clean your database before using the migration.
+
 
 # Running the project
 
@@ -49,9 +51,11 @@ Run `docker compose up` in the root directory of the project.
 
 Run `npm run dev` in the `BE` directory.
 
+
 # Testing the project (development mode only)
 
 Run `npm run test` in the `BE` directory.
+
 
 # Description of the project
 
@@ -69,7 +73,9 @@ A simple REST API that aims to mimic the functionality of json-server using Expr
 
 ### Type Inference
 
-The process of database migration or creating a new table will infer the type for the columns of the database table based on the data that is being inserted. Ambiguous types will effectively be stored as `any` type and will be narrowed down in subsequence operation.
+The process of database migration or creating a new table using `POST /:resource` will infer the type for the columns of the database table based on the data that is being inserted. 
+
+Ambiguous types will effectively be stored as `any` type and will be narrowed down in subsequence operation.
 
 Example:
 ````

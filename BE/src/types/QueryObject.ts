@@ -3,9 +3,11 @@ export type QueryOrderObject = {
   direction: "asc" | "desc";
 }
 
+export type FilterOperator = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "like";
+
 export type QueryFilterObject = {
   column: string;
-  operator: "eq" | "neq" | "lt" | "lte" | "gt" | "gte";
+  operator: FilterOperator;
   value: string | number | boolean;
 }
 

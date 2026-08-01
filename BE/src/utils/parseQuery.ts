@@ -1,5 +1,36 @@
-import type { QueryFilterObject, QueryObject, QueryOrderObject } from "../types/QueryObject.js";
+import type { FilterOperator, QueryFilterObject, QueryObject, QueryOrderObject } from "../types/QueryObject.js";
 import type { Request } from "express";
+
+function extractFilterOperator(column: string): [string, FilterOperator] {
+  if (column.endsWith("_lt")) {
+    return [column.slice(0, -3), "lt"];
+  }
+
+  if (column.endsWith("_lte")) {
+    return [column.slice(0, -4), "lte"];
+  }
+
+  if (column.endsWith("_gt")) {
+    return [column.slice(0, -3), "gt"];
+  }
+
+  if (column.endsWith("_gte")) {
+    return [column.slice(0, -4), "gte"];
+  }
+
+  if (column.endsWith("_ne")) {
+    return [column.slice(0, -3), "ne"];
+  }
+
+  if (column.endsWith("_like")) {
+    return [column.slice(0, -5), "like"];
+  }
+
+  return [
+    column,
+    "eq",
+  ];
+}
 
 export default function parseQuery(request: Request): QueryObject {
   const page = Number(request.query._page);
@@ -33,9 +64,11 @@ export default function parseQuery(request: Request): QueryObject {
       continue;
     }
 
+    const [field, operator] = extractFilterOperator(column);
+
     where.push({
-      column,
-      operator: "eq",
+      column: field,
+      operator: operator,
       value: rawValue,
     });
   }

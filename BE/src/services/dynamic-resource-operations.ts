@@ -3,6 +3,7 @@ import { createTableSchema, getTableSchema, inferColumnType, registerTableSchema
 import { ApiError } from "../lib/errors/ApiError.js";
 import type { QueryObject } from "../types/QueryObject.js";
 import addColumn from "../utils/addColumn.js";
+import isParseQueryError from "../utils/isParseQueryError.js";
 import isUndefinedTableError from "../utils/isUndefinedTableError.js";
 import normalizeValue from "../utils/normalizeValue.js";
 
@@ -68,6 +69,7 @@ async function narrowUninferredColumns(
 export async function dynamicResourceRead(tableName: string, query: QueryObject = {}) {
   try {
     const resourceQuery = db(tableName).select("*");
+    const countQuery = db(tableName).count();
 
     if (query.where) {
       for (const filter of query.where) {
@@ -76,21 +78,30 @@ export async function dynamicResourceRead(tableName: string, query: QueryObject 
         switch (operator) {
           case "eq":
             resourceQuery.where(column, value);
+            countQuery.where(column, value);
             break;
-          case "neq":
+          case "ne":
             resourceQuery.whereNot(column, value);
+            countQuery.whereNot(column, value);
             break;
           case "lt":
             resourceQuery.where(column, "<", value);
+            countQuery.where(column, "<", value);
             break;
           case "lte":
             resourceQuery.where(column, "<=", value);
+            countQuery.where(column, "<=", value);
             break;
           case "gt":
             resourceQuery.where(column, ">", value);
+            countQuery.where(column, ">", value);
             break;
           case "gte":
             resourceQuery.where(column, ">=", value);
+            countQuery.where(column, ">=", value);
+          case "like":
+            resourceQuery.where(column, "like", `%${value}%`);
+            countQuery.where(column, "like", `%${value}%`);
             break;
         }
       }
@@ -109,8 +120,16 @@ export async function dynamicResourceRead(tableName: string, query: QueryObject 
       resourceQuery.limit(limit).offset((page - 1) * limit);
     }
 
-    return await resourceQuery;
+    return Promise.all([resourceQuery, countQuery]);
   } catch (error) {
+    if (isParseQueryError(error)) {
+      throw new ApiError(
+        "Invalid query",
+        400,
+        "ERR_INVALID_REQUEST_BODY",
+      );
+    }
+
     if (isUndefinedTableError(error)) {
       throw new ApiError(
         `Resource "${tableName}" was not found`,

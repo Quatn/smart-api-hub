@@ -16,7 +16,11 @@ router.get("/:resource", async (request: Request, response: Response, next: Next
       parseQuery(request),
     );
 
-    response.send(successResponse("Fetched resource successfully", result));
+    const [resource, [countRes]] = result;
+    const count = (countRes as { count: number }).count;
+
+    response.header("X-Total-Count", count.toString());
+    response.send(successResponse("Fetched resource successfully", resource));
   }
   catch (error) {
     next(error);

@@ -45,12 +45,15 @@ For both the Docker and Node.js setup, create or edit a file named `schema.json`
 
 ## Using Docker (production mode)
 
-Run `docker compose up` in the root directory of the project.
+Run `docker compose up` within the directory of the project.
+
+The api will run at port `4000` by default.
 
 ## Using Node.js (development mode)
 
 Run `npm run dev` in the `BE` directory.
 
+The api will run at port `8080` by default.
 
 # Testing the project (development mode only)
 
